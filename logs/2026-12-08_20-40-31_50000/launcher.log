@@ -1,0 +1,10 @@
+keeping the logs of this run in logs\2026-12-08_20-40-31_50000
+discovering TVs via SSDP
+sending SSDP discovery message via adapter default
+sending SSDP discovery message via adapter 192.168.131.1
+sending SSDP discovery message via adapter 192.168.50.2
+sending SSDP discovery message via adapter 192.168.56.1
+sending SSDP discovery message via adapter 192.168.1.5
+found 1 TV:
+  1) webOS TV OV50500 (192.168.1.27, webOS 7.5.9, ssh)
+press enter to continue (CTRL+C to quit) 

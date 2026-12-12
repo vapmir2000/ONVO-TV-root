@@ -1,0 +1,162 @@
+ONVO TV (OV50500) ROOT REHBERİ
+============================================================
+
+Bu klasör; LG ONVO OV50500 / webOS 7.5.9 / firmware 04.56.90 / sdk 7.5.9
+TV için sıfırdan root işlemi yapılacak kullanılan dosyaları ve adımları
+içerir. Bu TV'de root başarıyla çalıldı ve Homebrew Channel kuruldu;
+kurulumdan sonra TV'yi reboot edip kalıcılığı kontrol etmek gerekir.
+
+KULLANILANLAR
+------------
+- manifestbro.py
+    Root exploit programı. Bu klasördeki sürüm, bu TV'de çalışan
+    dangbei-overlay denemesi eklenerek düzeltilmiş sürüm.
+- hbc.ipk
+    Kurulan Homebrew Channel paketi (0.8.0). Kopyası:
+    webroot/assets/hbc.ipk (aynı dosya).
+- manifestbro-windows.bat
+    Windows için kolay başlatıcı. Python yoksa portable Python indirir,
+    50000/TCP için geçici firewall kuralı açar ve iş bitince kaldırır.
+- webroot/
+    Programın TV'ye indirip çalıştırdığı payload ve yardımcı dosyalar.
+
+SHA256:
+  manifestbro.py
+  
+  hbc.ipk
+ 
+
+Klasör içinde ayrıca:
+  manifestbro.py
+  hbc.ipk
+  manifestbro-windows.bat
+  webroot/assets/hbc.ipk
+  webroot/assets/telnetd
+  webroot/assets/manifestbro/...
+  webroot/assets/flipperbro/...
+  kurulum.txt   (bu rehber)
+
+
+ÖN KOŞULLAR
+-----------
+- TV ve PC aynı yerel ağda olsun (aynı Wi-Fi/router). VPN veya
+  uzaktan erişim ağından bağımsız ol.
+- TV açık, kendi ağına bağlı olsun.
+- PC'de Python 3.8+ olsun. Yoksa manifestbro-windows.bat portable Python
+  indirir; ancak internet bağlantısı gerekir.
+- PC'nin yerel IP'sini ve TV'nin IP'sini bil.
+  Bu TV'de PC 192.168.23.1, TV 192.168.23.21 idi.
+  Kendi ağında farklı olabilir: PC için ipconfig, TV için TV ayarları.
+- TV zaten root edilmiş veya Homebrew Channel kuruluysa bu rehberdeki
+  "sıfırdan" adımlarını uygulamadan önce mevcut durumu kontrol et.
+- Root işlemi TV'yi yeniden başlatabilir. Güç kaynağı kesilmesin;
+  mümkünse TV'ye güç verilmiş ve PC bağlantısı açık kalsın.
+
+
+ADIMLAR
+-------
+1. Klasördeki manifestbro-windows.bat dosyasına çift tıkla.
+   Windows Yönetici yetkisi isteyebilir (firewall kuralı için).
+   SmartScreen uyarısı verirse "More info" -> "Run anyway" de.
+   Bu dosyaları kendin hazırladıysan güvenle çalıştırabilirsin.
+
+2. Bat, manifestbro.py'yi başlatır. TV listelenirse TV'yi seç.
+   TV listelenmezse komut satırından şunu çalıştır:
+     python manifestbro.py --local-ip <PC_IP> --tv-ip <TV_IP>
+   Bu TV'deki örnek:
+     python manifestbro.py --local-ip 192.168.23.1 --tv-ip 192.168.23.21
+   <PC_IP> ve <TV_IP> yerine kendi IP'lerini yaz. Port varsayılan 50000'dir.
+   Doğrudan python ile çalıştırırsan 50000/TCP için Windows firewall
+   iznini de açık tutman gerekir; bat bu işi yapar.
+
+3. TV'de eşleştirme/pairing ekranı çıkarsa kabul et. Script TV'ye bağlı
+   kalır; anahtarı klasörde <TV_IP>_ssap.key olarak kaydedebilir.
+   Bu anahtarı GitHub'a veya herkese açık paylaşıma koyma.
+
+4. Script birkaç uygulama dener. Bu TV'de sırasıyla denenir:
+     dangbei-overlay
+     adoverlayex
+     acroverlay
+     adoverlay
+     tinybrowser
+   Bu TV'de çalışan olan dangbei-overlay'dir. "trying ..." satırları
+   normaldir; sayfa açılmadan önce bazı denemeler olabilir.
+
+5. Sayfa açıldığında TV ekranında ilerleme görünür:
+     downloading files
+     downloading install.manifest.json / install.service / autoroot.sh /
+     hbc.ipk / telnetd
+     registering the installer
+     waiting for root
+   Bu aşamada pencereyi kapatma, TV'yi kapatma, PC'yi kapatma.
+
+6. Başarılı olursa ekranda/log'da şunlar görünür:
+     ROOTED: the installer is running as root
+     Homebrew Channel kurulumu başlar
+     rooting complete - reboot the TV now to finish rooting
+     autoroot rc=0
+     manifestbro-root finished successfully
+
+7. Script bitince TV'yi yeniden başlat. Bu adım atlanmamalı; root ve
+   Homebrew Channel kalıcılığı için reboot gerekir.
+
+8. Reboot sonrası TV'de Homebrew Channel uygulaması olmalı. Uygulamaya gir,
+   Root status'un ok/Elevated olduğunu kontrol et.
+   SSH kullanacaksan:
+     Homebrew Channel -> Settings -> SSH Server aç
+     TV'yi yeniden başlat
+     PC'den: ssh root@<TV_IP>
+   Varsayılan şifre: alpine
+   Eski 9922/prisoner Dev Mode SSH'si değil; bu TV'de Dev Mode
+   uygulamaları kaldırıldığı için 9922 kullanılmaz.
+   Güvenlik: sadece LAN'da kullan, internete açma. Varsayılan şifreyi
+   değiştir veya SSH anahtarı ekle. Telnet açma.
+
+
+LOG'LAR
+-------
+- logs\<zaman>_50000\launcher.log
+- logs\<zaman>_50000\manifestbro-root.log
+- logs\<zaman>_50000\manifestbro-install.log
+
+Başarısız olursa bu logları ve ekranda gördüğün hatayı paylaş.
+Loglarda IP/SSID gibi bilgiler olabilir; herkese açık paylaşmadan
+temizle.
+
+
+SORUN GİDERME
+-------------
+- "Denied method call download" / download hatası:
+  Web uygulamasının download manager izninin reddedilmesidir. Eski
+  sürümlerde tinybrowser/adoverlayex bu TV'de izin taşımıyor. Bu klasördeki
+  manifestbro.py dangbei-overlay'ı deniyor. Log'da "trying dangbei-overlay"
+  ve sonrasına bak. Eski manifestbro.py kullanıyorsan bu klasördeki
+  sürümü kullan; kodu elle değiştirme.
+
+- TV bulunamıyor:
+  Aynı ağda mısın? VPN/uzantı noktası kapalı mı? Windows firewall mu?
+  --local-ip ve --tv-ip ile zorla. PC IP'sini ipconfig, TV IP'sini
+  TV ayarlarından al.
+
+- Port 50000 kullanımda:
+  Başka bir programı kapat. Gerekirse --local-port 50001 kullan; ancak
+  TV'nin o portu ulaşabildiğini ve firewall'un açıktığını doğrula.
+
+- Reboot sonrası 9922 kapalı:
+  Normal. Dev Mode SSH'si kapanmıştır; Homebrew SSH 22/root kullan.
+
+- Root status ok değil:
+  Root kalıcılığı tamamlanmamış olabilir. Kökü körü körüne tekrar
+  çalıştırma; önce ekranı ve logları kontrol et, sonra gerekli adıma bak.
+
+
+UYARILAR
+--------
+- Root risklidir: TV bozulabilir, garanti kaybolur, OTA güncellemeleri
+  root'u kaldırabilir. Kendi riskinle yap.
+- Bu rehber bu TV/firmware için: LG ONVO OV50500, webOS 7.5.9,
+  firmware 04.56.90. Farklı model/firmware'de çalışmayabilir veya
+  farklı adım gerektirebilir.
+- Paylaşımda: SSAP anahtarı, devmode anahtarı, loglardaki kişisel
+  IP/SSID gibi bilgileri koyma. Sadece program, ipk, assetler ve
+  bu txt yeterli.
