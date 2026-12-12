@@ -76,14 +76,6 @@ Sorun bildirirken bu logları ve ekrandaki hatayı paylaş. Loglarda IP/SSID gib
 | Reboot sonrası 9922 kapalı | Normal; Dev Mode SSH'si kapanır. Homebrew SSH (port 22, `root`) kullan. |
 | Root status "ok" değil | Root kalıcılığı tamamlanmamış olabilir. Körü körüne tekrar çalıştırma; önce ekranı ve logları kontrol et. |
 
-## Paylaşırken dikkat
-
-Depoyu paylaşmadan/yüklemeden önce şunların **içeride olmadığından** emin ol:
-- `<TV_IP>_ssap.key` (SSAP eşleştirme anahtarı)
-- Dev Mode anahtarları
-- Loglardaki kişisel IP/SSID bilgileri
-
-Sadece program, `.ipk` dosyası, `webroot/` içeriği ve bu rehber paylaşılması yeterlidir.
 
 ## Lisans / Sorumluluk reddi
 
